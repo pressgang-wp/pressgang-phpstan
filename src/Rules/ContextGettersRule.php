@@ -44,6 +44,16 @@ final class ContextGettersRule implements Rule {
 					->identifier( 'pressgang.contextGetterMissing' )->build();
 			}
 		}
+		// Reported on the declaring class only, so subclasses do not repeat it.
+		foreach ( $class_reflection->getNativeReflection()->getMethods() as $method ) {
+			if ( $method->getDeclaringClass()->getName() !== $class_reflection->getName() || ! $this->resolver->is_attributed( $method ) ) {
+				continue;
+			}
+			if ( $method->isPrivate() || $method->getNumberOfRequiredParameters() > 0 ) {
+				$errors[] = RuleErrorBuilder::message( sprintf( '%s::%s() is marked #[Context] so it must be public or protected and take no required parameters.', $class_reflection->getName(), $method->getName() ) )
+					->identifier( 'pressgang.contextAttributeInvalid' )->line( (int) $method->getStartLine() )->build();
+			}
+		}
 		return $errors;
 	}
 }

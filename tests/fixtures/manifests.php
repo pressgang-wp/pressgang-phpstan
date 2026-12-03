@@ -28,3 +28,18 @@ class OrdinaryClass {
  protected array $context_getters = ['missing'];
  protected function get_unused(): string { return ''; }
 }
+class AttributedController extends AbstractController {
+ #[\PressGang\Attributes\Context]
+ protected function get_outputs(): array { return []; }
+ #[\PressGang\Attributes\Context('featured')]
+ protected function get_hero_featured(): string { return ''; }
+}
+class AttributedChild extends AttributedController {
+ protected function get_outputs(): array { return []; }
+}
+class InvalidAttributedController extends AbstractController {
+ #[\PressGang\Attributes\Context]
+ private function get_secret(): string { return ''; }
+ #[\PressGang\Attributes\Context]
+ protected function get_item(int $id): int { return $id; }
+}

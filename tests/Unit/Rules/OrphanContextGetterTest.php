@@ -34,7 +34,7 @@ class OrphanContextGetterTest extends RuleTestCase {
 		$this->analyse(
 			array( __DIR__ . '/../../fixtures/manifests.php' ),
 			array(
-				array( 'Getter Fixtures\\Manifests\\OrphanController::get_unused() is absent from context_getters; add it or annotate intentional direct use with @pressgang-context-helper.', 19 ),
+				array( 'Getter Fixtures\\Manifests\\OrphanController::get_unused() is neither marked #[Context] nor listed in context_getters; publish it or annotate intentional direct use with @pressgang-context-helper.', 19 ),
 			)
 		);
 	}

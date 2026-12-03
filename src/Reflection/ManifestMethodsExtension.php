@@ -21,7 +21,7 @@ final class ManifestMethodsExtension implements AlwaysUsedMethodExtension {
 
 	/** {@inheritDoc} */
 	public function isAlwaysUsed( ExtendedMethodReflection $methodReflection ): bool {
-		$manifest = $this->resolver->resolve( $methodReflection->getDeclaringClass() );
-		return null !== $manifest && in_array( strtolower( $methodReflection->getName() ), $this->resolver->methods( $manifest ), true );
+		$published = $this->resolver->published_methods( $methodReflection->getDeclaringClass() );
+		return null !== $published && in_array( strtolower( $methodReflection->getName() ), $published, true );
 	}
 }

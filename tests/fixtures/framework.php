@@ -4,6 +4,11 @@ abstract class AbstractController {
  protected array $context_getters = [];
  protected function get_context(): array { return []; }
 }
+namespace PressGang\Attributes;
+#[\Attribute(\Attribute::TARGET_METHOD)]
+final class Context {
+ public function __construct(public readonly ?string $key = null) {}
+}
 namespace Timber;
 class CoreEntity {
  public function __get($field): mixed { return null; }

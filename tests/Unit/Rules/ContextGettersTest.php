@@ -36,6 +36,8 @@ class ContextGettersTest extends RuleTestCase {
 			array(
 				array( 'Context manifest in Fixtures\\Manifests\\MissingController calls missing method get_missing().', 16 ),
 				array( 'Context manifest in Fixtures\\Manifests\\MissingController calls missing method fetch_missing().', 16 ),
+				array( 'Fixtures\\Manifests\\InvalidAttributedController::get_secret() is marked #[Context] so it must be public or protected and take no required parameters.', 41 ),
+				array( 'Fixtures\\Manifests\\InvalidAttributedController::get_item() is marked #[Context] so it must be public or protected and take no required parameters.', 43 ),
 			)
 		);
 	}

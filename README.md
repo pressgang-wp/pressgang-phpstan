@@ -43,6 +43,7 @@ class Page extends \Timber\Post {
 | You write | PHPStan now knows | Identifier |
 | --- | --- | --- |
 | `'featured_posts'` added to the manifest | `get_featured_posts()` must exist — and aliases like `'featured_posts' => 'fetch_featured_posts'`, across inherited and trait methods | `pressgang.contextGetterMissing` |
+| `#[Context]` on a controller getter | the getter is published and used; it must be public or protected with no required parameters | `pressgang.contextAttributeInvalid` |
 | `$page->subtitle` | it's the `string` from `get_subtitle()` — generics and nullables included | type extension |
 | `$page->meta('subtitle')` | the same `string`, not `mixed`. Named arguments supported | type extension |
 | `get_subtitle()` calling `$this->meta('subtitle')` | infinite recursion 💥 — rename it, or call `parent::meta()` | `pressgang.recursiveMetaGetter` |
@@ -132,8 +133,9 @@ includes:
     - vendor/pressgang-wp/phpstan/rules.neon
 ```
 
-`pressgang.contextGetterOrphan` reports `get_*()` methods absent from a concrete
-controller's effective manifest, including inherited and trait methods.
+`pressgang.contextGetterOrphan` reports `get_*()` methods that are neither marked
+`#[Context]` nor listed in a concrete controller's effective manifest, including
+inherited and trait methods. An override of a `#[Context]` getter counts as marked.
 `get_context()` and `get_template_candidates()` are excluded, and abstract controllers
 aren't assessed — they can supply getters for child manifests.
 

@@ -33,12 +33,11 @@ final class OrphanContextGetterRule implements Rule {
 	/** {@inheritDoc} */
 	public function processNode( Node $node, Scope $scope ): array {
 		$class_reflection = $node->getClassReflection();
-		$manifest         = $this->resolver->resolve( $class_reflection );
-		if ( null === $manifest || $class_reflection->isAbstract() ) {
+		$reachable        = $this->resolver->published_methods( $class_reflection );
+		if ( null === $reachable || $class_reflection->isAbstract() ) {
 			return array();
 		}
-		$reachable = $this->resolver->methods( $manifest );
-		$errors    = array();
+		$errors = array();
 		foreach ( $class_reflection->getNativeReflection()->getMethods() as $method ) {
 			$name = strtolower( $method->getName() );
 			// Framework lifecycle APIs are not context manifest entries.
@@ -47,7 +46,7 @@ final class OrphanContextGetterRule implements Rule {
 				|| str_contains( false !== $method->getDocComment() ? $method->getDocComment() : '', '@pressgang-context-helper' ) ) {
 				continue;
 			}
-			$errors[] = RuleErrorBuilder::message( sprintf( 'Getter %s::%s() is absent from context_getters; add it or annotate intentional direct use with @pressgang-context-helper.', $class_reflection->getName(), $method->getName() ) )
+			$errors[] = RuleErrorBuilder::message( sprintf( 'Getter %s::%s() is neither marked #[Context] nor listed in context_getters; publish it or annotate intentional direct use with @pressgang-context-helper.', $class_reflection->getName(), $method->getName() ) )
 				->identifier( 'pressgang.contextGetterOrphan' )->build();
 		}
 		return $errors;
