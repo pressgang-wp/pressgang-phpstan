@@ -43,10 +43,10 @@ final class OrphanContextGetterRule implements Rule {
 			// Framework lifecycle APIs are not context manifest entries.
 			if ( ! str_starts_with( $name, 'get_' ) || 'get_context' === $name || 'get_template_candidates' === $name
 				|| in_array( $name, $reachable, true )
-				|| str_contains( false !== $method->getDocComment() ? $method->getDocComment() : '', '@pressgang-context-helper' ) ) {
+				|| $this->resolver->is_helper( $method ) ) {
 				continue;
 			}
-			$errors[] = RuleErrorBuilder::message( sprintf( 'Getter %s::%s() is neither marked #[Context] nor listed in context_getters; publish it or annotate intentional direct use with @pressgang-context-helper.', $class_reflection->getName(), $method->getName() ) )
+			$errors[] = RuleErrorBuilder::message( sprintf( 'Getter %s::%s() is neither marked #[Context] nor listed in context_getters; publish it or mark intentional direct use with #[ContextHelper].', $class_reflection->getName(), $method->getName() ) )
 				->identifier( 'pressgang.contextGetterOrphan' )->build();
 		}
 		return $errors;

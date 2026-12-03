@@ -9,6 +9,8 @@ namespace PressGang\Attributes;
 final class Context {
  public function __construct(public readonly ?string $key = null) {}
 }
+#[\Attribute(\Attribute::TARGET_METHOD)]
+final class ContextHelper {}
 namespace Timber;
 class CoreEntity {
  public function __get($field): mixed { return null; }

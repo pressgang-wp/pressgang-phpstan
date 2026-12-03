@@ -43,3 +43,17 @@ class InvalidAttributedController extends AbstractController {
  #[\PressGang\Attributes\Context]
  protected function get_item(int $id): int { return $id; }
 }
+class HelperController extends AbstractController {
+ #[\PressGang\Attributes\ContextHelper]
+ protected function get_limit(): int { return 3; }
+ #[\PressGang\Attributes\ContextHelper]
+ protected function get_base(): int { return 1; }
+}
+class HelperChild extends HelperController {
+ protected function get_base(): int { return 2; }
+}
+class ConflictController extends AbstractController {
+ #[\PressGang\Attributes\Context]
+ #[\PressGang\Attributes\ContextHelper]
+ protected function get_both(): string { return ''; }
+}

@@ -53,6 +53,10 @@ final class ContextGettersRule implements Rule {
 				$errors[] = RuleErrorBuilder::message( sprintf( '%s::%s() is marked #[Context] so it must be public or protected and take no required parameters.', $class_reflection->getName(), $method->getName() ) )
 					->identifier( 'pressgang.contextAttributeInvalid' )->line( (int) $method->getStartLine() )->build();
 			}
+			if ( $this->resolver->is_helper( $method ) ) {
+				$errors[] = RuleErrorBuilder::message( sprintf( '%s::%s() is marked both #[Context] and as a context helper; it is published, so remove the helper marker or the #[Context].', $class_reflection->getName(), $method->getName() ) )
+					->identifier( 'pressgang.contextAttributeConflict' )->line( (int) $method->getStartLine() )->build();
+			}
 		}
 		return $errors;
 	}

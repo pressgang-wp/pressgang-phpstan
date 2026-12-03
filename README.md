@@ -143,18 +143,22 @@ It's advisory: direct calls, hooks and framework lifecycle calls can all use a g
 without a manifest entry. Mark intentional helpers on the method:
 
 ```php
-/**
- * Called by get_featured_posts(), so it never appears in the manifest.
- *
- * @pressgang-context-helper
- */
+use PressGang\Attributes\ContextHelper;
+
+/** Called by get_featured_posts(), so it is never published itself. */
+#[ContextHelper]
 protected function get_excerpt_length(): int {
     return 40;
 }
 ```
 
+An override of a `#[ContextHelper]` method stays a helper. The older
+`@pressgang-context-helper` docblock tag still works on the method that carries it.
+Marking one method both `#[Context]` and a helper is contradictory and reports
+`pressgang.contextAttributeConflict`.
+
 PHPStan has no separate warning severity, so opting in makes these diagnostics count
-toward its exit status. The annotation suppresses only this advisory — missing-method
+toward its exit status. The marker suppresses only this advisory — missing-method
 and recursion diagnostics are unaffected. Don't remove methods on this advice alone;
 absence from a manifest doesn't itself execute a query.
 
@@ -168,7 +172,7 @@ use ordinary static `get_context()` and `render()` methods, so PHPStan checks th
 calls and overrides directly.
 
 **The gotcha:** blocks don't use controller manifests, so block `get_*()` helpers
-never need `@pressgang-context-helper` — the orphan rule leaves them alone.
+never need `#[ContextHelper]` — the orphan rule leaves them alone.
 
 Model getters behave exactly as they do anywhere else, including inside a block:
 
