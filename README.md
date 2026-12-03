@@ -46,6 +46,7 @@ class Page extends \Timber\Post {
 | `#[Context]` on a controller getter | the getter is published and used; it must be public or protected with no required parameters | `pressgang.contextAttributeInvalid` |
 | `$page->subtitle` | it's the `string` from `get_subtitle()` — generics and nullables included | type extension |
 | `$page->meta('subtitle')` | the same `string`, not `mixed`. Named arguments supported | type extension |
+| `#[Property]` on a Timber model method, no trait | `$page->meta('subtitle')` is the method's return type; `$page->subtitle` is its truthy part or `false`, as Timber's `__get()` returns | type extension |
 | `get_subtitle()` calling `$this->meta('subtitle')` | infinite recursion 💥 — rename it, or call `parent::meta()` | `pressgang.recursiveMetaGetter` |
 
 Using blocks? Covered too — `get_context()` and `render()` are checked directly, with
