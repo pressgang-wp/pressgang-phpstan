@@ -10,6 +10,8 @@ services:
 	-
 		class: PressGang\PHPStan\Reflection\ContextManifestResolver
 	-
+		class: PressGang\PHPStan\Reflection\PropertyAttributeResolver
+	-
 		class: PressGang\PHPStan\Reflection\DynamicGetterPropertiesExtension
 		tags:
 			- phpstan.broker.propertiesClassReflectionExtension
