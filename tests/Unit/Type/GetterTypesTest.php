@@ -21,6 +21,7 @@ class GetterTypesTest extends TypeInferenceTestCase {
 	public function data_types(): array {
 		return array_merge(
 			self::gatherAssertTypes( __DIR__ . '/../../fixtures/types.php' ),
+			self::gatherAssertTypes( __DIR__ . '/../../fixtures/properties.php' ),
 			self::gatherAssertTypes( __DIR__ . '/../../fixtures/blocks.php' )
 		);
 	}

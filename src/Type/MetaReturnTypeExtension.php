@@ -13,18 +13,21 @@ use PHPStan\Type\DynamicMethodReturnTypeExtension;
 use PHPStan\Type\Type;
 use PHPStan\Type\TypeCombinator;
 use PressGang\PHPStan\Reflection\DynamicGetterResolver;
+use PressGang\PHPStan\Reflection\PropertyAttributeResolver;
 
 /**
  * Getter dispatch precedes Timber/ACF processing, including transform_value options.
+ * #[Property] methods answer through Timber's pre_meta filter and are typed the same way.
  */
 final class MetaReturnTypeExtension implements DynamicMethodReturnTypeExtension {
 	/**
 	 * Connects the source-reflection dependencies.
 	 *
-	 * @param DynamicGetterResolver $resolver Shared contract resolver.
-	 * @param class-string          $baseClass Base class used for PHPStan registration.
+	 * @param DynamicGetterResolver     $resolver Shared contract resolver.
+	 * @param PropertyAttributeResolver $properties Resolver for #[Property] methods.
+	 * @param class-string              $baseClass Base class used for PHPStan registration.
 	 */
-	public function __construct( private DynamicGetterResolver $resolver, private string $baseClass = 'Timber\\CoreEntity' ) {}
+	public function __construct( private DynamicGetterResolver $resolver, private PropertyAttributeResolver $properties, private string $baseClass = 'Timber\\CoreEntity' ) {}
 
 	/** {@inheritDoc} */
 	public function getClass(): string {
@@ -68,13 +71,19 @@ final class MetaReturnTypeExtension implements DynamicMethodReturnTypeExtension 
 			&& $this->resolver->guards_self_reads( $current ) ) {
 			return null;
 		}
+		// Inside its own #[Property] method the call reads the stored value too.
+		if ( null !== $current && null !== $function && ! $scope->isInAnonymousFunction()
+			&& $methodCall->var instanceof Variable && 'this' === $methodCall->var->name
+			&& strtolower( (string) $this->properties->method( $current, $name ) ) === strtolower( $function ) ) {
+			return null;
+		}
 		$classes = $scope->getType( $methodCall->var )->getObjectClassReflections();
 		$types   = array();
 		foreach ( $classes as $class_reflection ) {
-			if ( ! $this->resolver->dispatches( $class_reflection, 'meta' ) ) {
-				return null;
-			}
-			$type = $this->resolver->return_type( $class_reflection, $name );
+			$type   = $this->resolver->dispatches( $class_reflection, 'meta' )
+				? $this->resolver->return_type( $class_reflection, $name )
+				: null;
+			$type ??= $this->properties->meta_type( $class_reflection, $name );
 			if ( null === $type ) {
 				return null;
 			}

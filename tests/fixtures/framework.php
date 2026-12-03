@@ -11,6 +11,10 @@ final class Context {
 }
 #[\Attribute(\Attribute::TARGET_METHOD)]
 final class ContextHelper {}
+#[\Attribute(\Attribute::TARGET_METHOD)]
+final class Property {
+ public function __construct(public readonly ?string $name = null) {}
+}
 namespace Timber;
 class CoreEntity {
  public function __get($field): mixed { return null; }

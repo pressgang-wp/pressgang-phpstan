@@ -34,4 +34,24 @@ class DynamicGetterPropertiesTest extends PHPStanTestCase {
 		self::assertTrue( $property->isReadable() );
 		self::assertFalse( $property->isWritable() );
 	}
+
+	/**
+	 * Only marked methods on Timber models are readable.
+	 *
+	 * @return void
+	 * @test
+	 */
+	public function only_marked_methods_on_timber_models_are_readable(): void {
+		$provider  = self::createReflectionProvider();
+		$extension = self::getContainer()->getByType( DynamicGetterPropertiesExtension::class );
+		$person    = $provider->getClass( 'Fixtures\\Properties\\Person' );
+		self::assertTrue( $extension->hasProperty( $person, 'full_name' ) );
+		self::assertTrue( $extension->hasProperty( $person, 'headline' ) );
+		self::assertTrue( $extension->hasProperty( $provider->getClass( 'Fixtures\\Properties\\Student' ), 'full_name' ) );
+		self::assertFalse( $extension->hasProperty( $person, 'internal_title' ) );
+		self::assertFalse( $extension->hasProperty( $person, 'helper' ) );
+		self::assertFalse( $extension->hasProperty( $provider->getClass( 'Fixtures\\Properties\\Plain' ), 'full_name' ) );
+		self::assertFalse( $extension->hasProperty( $provider->getClass( 'Fixtures\\Properties\\OwnMeta' ), 'full_name' ) );
+		self::assertFalse( $extension->getProperty( $person, 'full_name' )->isWritable() );
+	}
 }
