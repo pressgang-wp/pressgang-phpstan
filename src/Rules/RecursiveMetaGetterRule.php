@@ -16,6 +16,7 @@ use PressGang\PHPStan\Reflection\DynamicGetterResolver;
 
 /**
  * Detects the direct self-recursion introduced by getter-backed meta access.
+ * Silent for framework versions whose trait guards against it.
  *
  * @implements Rule<MethodCall>
  */
@@ -38,6 +39,7 @@ final class RecursiveMetaGetterRule implements Rule {
 		$method           = $scope->getFunctionName();
 		if ( null === $class_reflection || null === $method || $scope->isInAnonymousFunction()
 			|| ! $this->resolver->dispatches( $class_reflection, 'meta' )
+			|| $this->resolver->guards_self_reads( $class_reflection )
 			|| ! str_starts_with( strtolower( $method ), 'get_' )
 			|| ! $node->var instanceof Variable || 'this' !== $node->var->name
 			|| ! $node->name instanceof Identifier || 'meta' !== strtolower( $node->name->toString() ) ) {

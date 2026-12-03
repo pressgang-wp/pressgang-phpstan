@@ -1,0 +1,6 @@
+includes:
+ - phpstan.neon
+services:
+ pressgangDynamicGetterResolver:
+  arguments:
+   traitName: Fixtures\Guarded\HandlesDynamicGetters

@@ -6,6 +6,7 @@
 namespace PressGang\PHPStan\Type;
 
 use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Expr\Variable;
 use PHPStan\Analyser\Scope;
 use PHPStan\Reflection\MethodReflection;
 use PHPStan\Type\DynamicMethodReturnTypeExtension;
@@ -56,6 +57,15 @@ final class MetaReturnTypeExtension implements DynamicMethodReturnTypeExtension 
 		}
 		$name = $field->getConstantStrings()[0]->getValue();
 		if ( '' === $name || '0' === $name ) {
+			return null;
+		}
+		// Inside get_{name}() a guarded trait passes this call through to the parent.
+		$current  = $scope->getClassReflection();
+		$function = $scope->getFunctionName();
+		if ( null !== $current && null !== $function && ! $scope->isInAnonymousFunction()
+			&& $methodCall->var instanceof Variable && 'this' === $methodCall->var->name
+			&& strtolower( $function ) === strtolower( 'get_' . $name )
+			&& $this->resolver->guards_self_reads( $current ) ) {
 			return null;
 		}
 		$classes = $scope->getType( $methodCall->var )->getObjectClassReflections();
