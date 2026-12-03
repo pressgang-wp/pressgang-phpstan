@@ -5,7 +5,7 @@ parameters:
 		- THEMENAME
 
 services:
-	-
+	pressgangDynamicGetterResolver:
 		class: PressGang\PHPStan\Reflection\DynamicGetterResolver
 	-
 		class: PressGang\PHPStan\Reflection\ContextManifestResolver

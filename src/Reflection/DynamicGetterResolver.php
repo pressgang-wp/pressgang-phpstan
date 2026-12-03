@@ -16,13 +16,32 @@ final class DynamicGetterResolver {
 	public const TRAIT_NAME = 'PressGang\\Traits\\HandlesDynamicGetters';
 
 	/**
+	 * Names the trait whose dispatch is modelled.
+	 *
+	 * @param string $traitName Trait providing getter-backed property and meta access.
+	 */
+	public function __construct( private string $traitName = self::TRAIT_NAME ) {}
+
+	/**
 	 * Checks inherited and nested trait use.
 	 *
 	 * @param ClassReflection $class_reflection Class being analysed.
 	 * @return bool
 	 */
 	public function uses_trait( ClassReflection $class_reflection ): bool {
-		return isset( $class_reflection->getTraits( true )[ self::TRAIT_NAME ] );
+		return isset( $class_reflection->getTraits( true )[ $this->traitName ] );
+	}
+
+	/**
+	 * Detects framework versions whose trait lets a getter read its own field:
+	 * inside get_foo(), meta('foo') reaches the parent instead of recursing.
+	 *
+	 * @param ClassReflection $class_reflection Class being analysed.
+	 * @return bool
+	 */
+	public function guards_self_reads( ClassReflection $class_reflection ): bool {
+		return $this->uses_trait( $class_reflection )
+			&& $class_reflection->getTraits( true )[ $this->traitName ]->hasNativeProperty( 'resolving_getters' );
 	}
 
 	/**
@@ -36,14 +55,14 @@ final class DynamicGetterResolver {
 		if ( ! $this->uses_trait( $class_reflection ) || ! $class_reflection->hasNativeMethod( $method ) ) {
 			return false;
 		}
-		$trait = $class_reflection->getTraits( true )[ self::TRAIT_NAME ];
+		$trait = $class_reflection->getTraits( true )[ $this->traitName ];
 		foreach ( array( $method, 'has_custom_getter', 'call_custom_getter' ) as $dispatch_method ) {
 			if ( ! $class_reflection->hasNativeMethod( $dispatch_method ) ) {
 				return false;
 			}
-			$native = $class_reflection->getNativeReflection()->getMethod( $dispatch_method );
-			if ( $native->getFileName() !== $trait->getFileName()
-				|| $native->getStartLine() !== $trait->getNativeReflection()->getMethod( $dispatch_method )->getStartLine() ) {
+			$native   = $class_reflection->getNativeReflection()->getMethod( $dispatch_method );
+			$original = $trait->getNativeReflection()->getMethod( $dispatch_method );
+			if ( $native->getFileName() !== $original->getFileName() || $native->getStartLine() !== $original->getStartLine() ) {
 				return false;
 			}
 		}
